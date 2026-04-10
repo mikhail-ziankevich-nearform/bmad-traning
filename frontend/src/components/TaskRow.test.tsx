@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { describe, it, expect, vi } from 'vitest'
+import { render, screen, fireEvent } from '@testing-library/react'
 import { TaskRow } from './TaskRow'
 import type { Todo } from '@/types'
 
@@ -47,5 +47,19 @@ describe('TaskRow', () => {
     render(<TaskRow todo={completedTodo} />)
     const text = screen.getByText('Call dentist')
     expect(text.classList.contains('line-through')).toBe(true)
+  })
+
+  it('should call onToggle with todo id when clicked', () => {
+    const onToggle = vi.fn()
+    render(<TaskRow todo={activeTodo} onToggle={onToggle} />)
+
+    fireEvent.click(screen.getByRole('listitem'))
+    expect(onToggle).toHaveBeenCalledWith('1')
+  })
+
+  it('should have cursor-pointer when onToggle is provided', () => {
+    render(<TaskRow todo={activeTodo} onToggle={vi.fn()} />)
+    const row = screen.getByRole('listitem')
+    expect(row.classList.contains('cursor-pointer')).toBe(true)
   })
 })

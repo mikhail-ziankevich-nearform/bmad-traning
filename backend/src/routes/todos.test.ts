@@ -80,6 +80,76 @@ describe('/api/todos', () => {
     })
   })
 
+  describe('PATCH /api/todos/:id', () => {
+    let todoId: string
+
+    it('should toggle a todo to completed', async () => {
+      // Create a todo first
+      const createResponse = await fastify.inject({
+        method: 'POST',
+        url: '/api/todos',
+        headers: { 'x-session-token': sessionToken },
+        payload: { text: 'Toggle test task' },
+      })
+      todoId = JSON.parse(createResponse.payload).todo.id
+
+      const response = await fastify.inject({
+        method: 'PATCH',
+        url: `/api/todos/${todoId}`,
+        headers: { 'x-session-token': sessionToken },
+        payload: { completed: true },
+      })
+
+      expect(response.statusCode).toBe(200)
+      const body = JSON.parse(response.payload)
+      expect(body.todo.completed).toBe(true)
+    })
+
+    it('should toggle a todo back to active', async () => {
+      const response = await fastify.inject({
+        method: 'PATCH',
+        url: `/api/todos/${todoId}`,
+        headers: { 'x-session-token': sessionToken },
+        payload: { completed: false },
+      })
+
+      expect(response.statusCode).toBe(200)
+      const body = JSON.parse(response.payload)
+      expect(body.todo.completed).toBe(false)
+    })
+
+    it('should return 404 for non-existent todo', async () => {
+      const response = await fastify.inject({
+        method: 'PATCH',
+        url: '/api/todos/00000000-0000-0000-0000-000000000000',
+        headers: { 'x-session-token': sessionToken },
+        payload: { completed: true },
+      })
+
+      expect(response.statusCode).toBe(404)
+      const body = JSON.parse(response.payload)
+      expect(body.error.code).toBe('NOT_FOUND')
+    })
+
+    it('should return 404 for todo belonging to different session', async () => {
+      // Create a different session
+      const otherSession = await fastify.inject({
+        method: 'POST',
+        url: '/api/session',
+      })
+      const otherToken = JSON.parse(otherSession.payload).token
+
+      const response = await fastify.inject({
+        method: 'PATCH',
+        url: `/api/todos/${todoId}`,
+        headers: { 'x-session-token': otherToken },
+        payload: { completed: true },
+      })
+
+      expect(response.statusCode).toBe(404)
+    })
+  })
+
   describe('GET /api/todos', () => {
     it('should return todos for the session', async () => {
       const response = await fastify.inject({

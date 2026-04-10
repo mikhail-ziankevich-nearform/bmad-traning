@@ -5,7 +5,7 @@ import { TaskList } from '@/components/TaskList'
 
 function App() {
   const { isReady } = useSession()
-  const { todos, loading, addTodo } = useTodos()
+  const { todos, loading, addTodo, toggleTodo } = useTodos(isReady)
 
   if (!isReady) {
     return (
@@ -29,7 +29,7 @@ function App() {
             Loading tasks...
           </p>
         ) : (
-          <TaskList todos={todos} />
+          <TaskList todos={todos} onToggle={toggleTodo} />
         )}
       </div>
     </div>

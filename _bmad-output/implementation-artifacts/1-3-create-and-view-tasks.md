@@ -1,6 +1,6 @@
 # Story 1.3: Create and View Tasks
 
-Status: review
+Status: done
 
 ## Story
 

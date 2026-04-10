@@ -3,9 +3,10 @@ import { TaskRow } from './TaskRow'
 
 interface TaskListProps {
   todos: Todo[]
+  onToggle?: (id: string) => void
 }
 
-export function TaskList({ todos }: TaskListProps) {
+export function TaskList({ todos, onToggle }: TaskListProps) {
   const activeTodos = todos.filter(t => !t.completed)
   const completedTodos = todos.filter(t => t.completed)
 
@@ -22,7 +23,7 @@ export function TaskList({ todos }: TaskListProps) {
   return (
     <div role="list">
       {activeTodos.map(todo => (
-        <TaskRow key={todo.id} todo={todo} />
+        <TaskRow key={todo.id} todo={todo} onToggle={onToggle} />
       ))}
       {completedTodos.length > 0 && (
         <>
@@ -30,7 +31,7 @@ export function TaskList({ todos }: TaskListProps) {
             Completed
           </div>
           {completedTodos.map(todo => (
-            <TaskRow key={todo.id} todo={todo} />
+            <TaskRow key={todo.id} todo={todo} onToggle={onToggle} />
           ))}
         </>
       )}

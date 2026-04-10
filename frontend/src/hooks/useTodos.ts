@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { apiFetch } from '@/api/client'
 import type { Todo, TodoListResponse, TodoResponse } from '@/types'
 
-export function useTodos() {
+export function useTodos(enabled = true) {
   const [todos, setTodos] = useState<Todo[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -48,9 +48,41 @@ export function useTodos() {
     }
   }, [])
 
-  useEffect(() => {
-    fetchTodos()
-  }, [fetchTodos])
+  const toggleTodo = useCallback(
+    async (id: string) => {
+      const todo = todos.find(t => t.id === id)
+      if (!todo) return
 
-  return { todos, loading, error, addTodo }
+      // Optimistic toggle
+      setTodos(prev =>
+        prev.map(t => (t.id === id ? { ...t, completed: !t.completed } : t))
+      )
+
+      try {
+        await apiFetch<TodoResponse>(`/api/todos/${id}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ completed: !todo.completed }),
+        })
+      } catch (err) {
+        // Revert on failure
+        setTodos(prev =>
+          prev.map(t =>
+            t.id === id ? { ...t, completed: todo.completed } : t
+          )
+        )
+        setError(
+          err instanceof Error ? err.message : "That didn't work — try again?"
+        )
+      }
+    },
+    [todos]
+  )
+
+  useEffect(() => {
+    if (enabled) {
+      fetchTodos()
+    }
+  }, [enabled, fetchTodos])
+
+  return { todos, loading, error, addTodo, toggleTodo }
 }

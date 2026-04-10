@@ -86,4 +86,43 @@ describe('useTodos', () => {
     expect(result.current.todos).toHaveLength(0)
     expect(result.current.error).toBe('Network error')
   })
+
+  it('should toggle a todo optimistically', async () => {
+    const todo = { id: '1', text: 'Test', completed: false, createdAt: '2026-04-10T08:00:00Z' }
+    vi.mocked(client.apiFetch)
+      .mockResolvedValueOnce({ todos: [todo] }) // initial fetch
+      .mockResolvedValueOnce({ todo: { ...todo, completed: true } }) // PATCH response
+
+    const { result } = renderHook(() => useTodos())
+
+    await waitFor(() => {
+      expect(result.current.loading).toBe(false)
+    })
+
+    await act(async () => {
+      await result.current.toggleTodo('1')
+    })
+
+    expect(result.current.todos[0].completed).toBe(true)
+  })
+
+  it('should revert toggle on failure', async () => {
+    const todo = { id: '1', text: 'Test', completed: false, createdAt: '2026-04-10T08:00:00Z' }
+    vi.mocked(client.apiFetch)
+      .mockResolvedValueOnce({ todos: [todo] }) // initial fetch
+      .mockRejectedValueOnce(new Error('Server error')) // PATCH failure
+
+    const { result } = renderHook(() => useTodos())
+
+    await waitFor(() => {
+      expect(result.current.loading).toBe(false)
+    })
+
+    await act(async () => {
+      await result.current.toggleTodo('1')
+    })
+
+    expect(result.current.todos[0].completed).toBe(false)
+    expect(result.current.error).toBe('Server error')
+  })
 })

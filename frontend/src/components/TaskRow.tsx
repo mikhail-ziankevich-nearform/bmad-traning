@@ -2,6 +2,7 @@ import type { Todo } from '@/types'
 
 interface TaskRowProps {
   todo: Todo
+  onToggle?: (id: string) => void
 }
 
 function formatTimestamp(dateString: string): string {
@@ -36,11 +37,18 @@ function formatTimestamp(dateString: string): string {
   })
 }
 
-export function TaskRow({ todo }: TaskRowProps) {
+export function TaskRow({ todo, onToggle }: TaskRowProps) {
+  const handleClick = () => {
+    onToggle?.(todo.id)
+  }
+
   return (
     <div
       role="listitem"
-      className="flex items-center gap-[12px] min-h-[56px] px-md py-[12px] border-b border-border"
+      onClick={handleClick}
+      className={`flex items-center gap-[12px] min-h-[56px] px-md py-[12px] border-b border-border ${
+        onToggle ? 'cursor-pointer' : ''
+      }`}
     >
       <div
         className={`w-5 h-5 rounded-full border-2 flex-shrink-0 ${
