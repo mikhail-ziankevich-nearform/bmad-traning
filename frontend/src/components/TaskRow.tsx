@@ -57,14 +57,14 @@ export function TaskRow({ todo, onToggle, onDelete }: TaskRowProps) {
       }`}
     >
       <div
-        className={`w-5 h-5 rounded-full border-2 flex-shrink-0 ${
+        className={`w-5 h-5 rounded-full border-2 flex-shrink-0 motion-safe:transition-all motion-safe:duration-250 motion-safe:ease-in-out ${
           todo.completed
-            ? 'bg-completion border-completion'
-            : 'border-text-muted'
+            ? 'bg-completion border-completion scale-110'
+            : 'border-text-muted scale-100'
         }`}
       />
       <span
-        className={`text-body flex-1 ${
+        className={`text-body flex-1 motion-safe:transition-all motion-safe:duration-250 motion-safe:ease-in-out ${
           todo.completed
             ? 'line-through text-text-secondary'
             : 'text-text-primary'

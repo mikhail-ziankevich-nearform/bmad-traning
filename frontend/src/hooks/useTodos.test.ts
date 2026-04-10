@@ -126,11 +126,10 @@ describe('useTodos', () => {
     expect(result.current.error).toBe('Server error')
   })
 
-  it('should delete a todo optimistically', async () => {
+  it('should delete a todo optimistically and expose pendingDelete', async () => {
     const todo = { id: '1', text: 'Delete me', completed: false, createdAt: '2026-04-10T08:00:00Z' }
     vi.mocked(client.apiFetch)
       .mockResolvedValueOnce({ todos: [todo] }) // initial fetch
-      .mockResolvedValueOnce({ success: true }) // DELETE response
 
     const { result } = renderHook(() => useTodos())
 
@@ -138,18 +137,19 @@ describe('useTodos', () => {
       expect(result.current.loading).toBe(false)
     })
 
-    await act(async () => {
-      await result.current.deleteTodo('1')
+    act(() => {
+      result.current.deleteTodo('1')
     })
 
     expect(result.current.todos).toHaveLength(0)
+    expect(result.current.pendingDelete).not.toBeNull()
+    expect(result.current.pendingDelete?.text).toBe('Delete me')
   })
 
-  it('should restore todo on delete failure', async () => {
+  it('should restore todo on undoDelete', async () => {
     const todo = { id: '1', text: 'Restore me', completed: false, createdAt: '2026-04-10T08:00:00Z' }
     vi.mocked(client.apiFetch)
       .mockResolvedValueOnce({ todos: [todo] }) // initial fetch
-      .mockRejectedValueOnce(new Error('Delete failed')) // DELETE failure
 
     const { result } = renderHook(() => useTodos())
 
@@ -157,12 +157,18 @@ describe('useTodos', () => {
       expect(result.current.loading).toBe(false)
     })
 
-    await act(async () => {
-      await result.current.deleteTodo('1')
+    act(() => {
+      result.current.deleteTodo('1')
+    })
+
+    expect(result.current.todos).toHaveLength(0)
+
+    act(() => {
+      result.current.undoDelete()
     })
 
     expect(result.current.todos).toHaveLength(1)
     expect(result.current.todos[0].text).toBe('Restore me')
-    expect(result.current.error).toBe('Delete failed')
+    expect(result.current.pendingDelete).toBeNull()
   })
 })

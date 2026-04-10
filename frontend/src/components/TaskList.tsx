@@ -1,5 +1,6 @@
 import type { Todo } from '@/types'
 import { TaskRow } from './TaskRow'
+import { EmptyState } from './EmptyState'
 
 interface TaskListProps {
   todos: Todo[]
@@ -12,13 +13,7 @@ export function TaskList({ todos, onToggle, onDelete }: TaskListProps) {
   const completedTodos = todos.filter(t => t.completed)
 
   if (todos.length === 0) {
-    return (
-      <div className="text-center pt-2xl">
-        <p className="text-text-secondary text-small">
-          What's on your mind today?
-        </p>
-      </div>
-    )
+    return <EmptyState />
   }
 
   return (

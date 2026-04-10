@@ -16,6 +16,9 @@ function formatTodo(todo: {
   }
 }
 
+const MAX_TASKS_PER_SESSION = 100
+const MAX_TEXT_LENGTH = 500
+
 export async function todoRoutes(fastify: FastifyInstance) {
   fastify.post(
     '/api/todos',
@@ -30,6 +33,29 @@ export async function todoRoutes(fastify: FastifyInstance) {
           error: {
             code: 'VALIDATION_ERROR',
             message: 'Task description is required',
+          },
+        })
+      }
+
+      if (text.trim().length > MAX_TEXT_LENGTH) {
+        return reply.status(400).send({
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: `Task description must be ${MAX_TEXT_LENGTH} characters or less`,
+          },
+        })
+      }
+
+      // Check task count limit
+      const count = await prisma.todo.count({
+        where: { sessionId: request.sessionId },
+      })
+
+      if (count >= MAX_TASKS_PER_SESSION) {
+        return reply.status(409).send({
+          error: {
+            code: 'TASK_LIMIT',
+            message: `Maximum ${MAX_TASKS_PER_SESSION} tasks per session`,
           },
         })
       }
