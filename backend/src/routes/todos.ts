@@ -70,6 +70,27 @@ export async function todoRoutes(fastify: FastifyInstance) {
     }
   )
 
+  fastify.delete<{ Params: { id: string } }>(
+    '/api/todos/:id',
+    async (request, reply) => {
+      const { id } = request.params
+
+      const todo = await prisma.todo.findFirst({
+        where: { id, sessionId: request.sessionId },
+      })
+
+      if (!todo) {
+        return reply.status(404).send({
+          error: { code: 'NOT_FOUND', message: 'Task not found' },
+        })
+      }
+
+      await prisma.todo.delete({ where: { id } })
+
+      return reply.send({ success: true })
+    }
+  )
+
   fastify.get('/api/todos', async (request, reply) => {
     const todos = await prisma.todo.findMany({
       where: { sessionId: request.sessionId },

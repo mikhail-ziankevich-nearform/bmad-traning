@@ -3,6 +3,7 @@ import type { Todo } from '@/types'
 interface TaskRowProps {
   todo: Todo
   onToggle?: (id: string) => void
+  onDelete?: (id: string) => void
 }
 
 function formatTimestamp(dateString: string): string {
@@ -37,16 +38,21 @@ function formatTimestamp(dateString: string): string {
   })
 }
 
-export function TaskRow({ todo, onToggle }: TaskRowProps) {
+export function TaskRow({ todo, onToggle, onDelete }: TaskRowProps) {
   const handleClick = () => {
     onToggle?.(todo.id)
+  }
+
+  const handleDelete = (e: React.MouseEvent) => {
+    e.stopPropagation()
+    onDelete?.(todo.id)
   }
 
   return (
     <div
       role="listitem"
       onClick={handleClick}
-      className={`flex items-center gap-[12px] min-h-[56px] px-md py-[12px] border-b border-border ${
+      className={`group flex items-center gap-[12px] min-h-[56px] px-md py-[12px] border-b border-border hover:bg-surface ${
         onToggle ? 'cursor-pointer' : ''
       }`}
     >
@@ -69,6 +75,18 @@ export function TaskRow({ todo, onToggle }: TaskRowProps) {
       <span className="text-small text-text-secondary flex-shrink-0">
         {formatTimestamp(todo.createdAt)}
       </span>
+      {onDelete && (
+        <button
+          onClick={handleDelete}
+          className="opacity-0 group-hover:opacity-100 text-text-muted hover:text-error flex-shrink-0 p-1 transition-opacity"
+          aria-label={`Delete ${todo.text}`}
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      )}
     </div>
   )
 }

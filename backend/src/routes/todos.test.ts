@@ -150,6 +150,63 @@ describe('/api/todos', () => {
     })
   })
 
+  describe('DELETE /api/todos/:id', () => {
+    it('should delete a todo and return success', async () => {
+      // Create a todo to delete
+      const createResponse = await fastify.inject({
+        method: 'POST',
+        url: '/api/todos',
+        headers: { 'x-session-token': sessionToken },
+        payload: { text: 'Delete me' },
+      })
+      const deleteId = JSON.parse(createResponse.payload).todo.id
+
+      const response = await fastify.inject({
+        method: 'DELETE',
+        url: `/api/todos/${deleteId}`,
+        headers: { 'x-session-token': sessionToken },
+      })
+
+      expect(response.statusCode).toBe(200)
+      const body = JSON.parse(response.payload)
+      expect(body.success).toBe(true)
+    })
+
+    it('should return 404 for non-existent todo', async () => {
+      const response = await fastify.inject({
+        method: 'DELETE',
+        url: '/api/todos/00000000-0000-0000-0000-000000000000',
+        headers: { 'x-session-token': sessionToken },
+      })
+
+      expect(response.statusCode).toBe(404)
+    })
+
+    it('should return 404 for todo belonging to different session', async () => {
+      const createResponse = await fastify.inject({
+        method: 'POST',
+        url: '/api/todos',
+        headers: { 'x-session-token': sessionToken },
+        payload: { text: 'Cross-session delete test' },
+      })
+      const crossId = JSON.parse(createResponse.payload).todo.id
+
+      const otherSession = await fastify.inject({
+        method: 'POST',
+        url: '/api/session',
+      })
+      const otherToken = JSON.parse(otherSession.payload).token
+
+      const response = await fastify.inject({
+        method: 'DELETE',
+        url: `/api/todos/${crossId}`,
+        headers: { 'x-session-token': otherToken },
+      })
+
+      expect(response.statusCode).toBe(404)
+    })
+  })
+
   describe('GET /api/todos', () => {
     it('should return todos for the session', async () => {
       const response = await fastify.inject({

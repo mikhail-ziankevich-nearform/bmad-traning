@@ -12,6 +12,7 @@ const fastify = Fastify({
 // Register CORS
 await fastify.register(cors, {
   origin: process.env.CORS_ORIGIN || 'http://localhost:5173',
+  methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
 })
 
 // Register global session-auth middleware

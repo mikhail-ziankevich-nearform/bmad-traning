@@ -62,4 +62,21 @@ describe('TaskRow', () => {
     const row = screen.getByRole('listitem')
     expect(row.classList.contains('cursor-pointer')).toBe(true)
   })
+
+  it('should call onDelete with todo id when delete button clicked', () => {
+    const onDelete = vi.fn()
+    const onToggle = vi.fn()
+    render(<TaskRow todo={activeTodo} onToggle={onToggle} onDelete={onDelete} />)
+
+    const deleteBtn = screen.getByLabelText('Delete Pick up prescription')
+    fireEvent.click(deleteBtn)
+
+    expect(onDelete).toHaveBeenCalledWith('1')
+    expect(onToggle).not.toHaveBeenCalled() // stopPropagation
+  })
+
+  it('should not render delete button when onDelete is not provided', () => {
+    render(<TaskRow todo={activeTodo} />)
+    expect(screen.queryByLabelText(/Delete/)).not.toBeInTheDocument()
+  })
 })

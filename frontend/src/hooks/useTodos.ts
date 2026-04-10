@@ -78,11 +78,46 @@ export function useTodos(enabled = true) {
     [todos]
   )
 
+  const deleteTodo = useCallback(
+    async (id: string) => {
+      const todo = todos.find(t => t.id === id)
+      if (!todo) return
+
+      // Optimistic removal
+      setTodos(prev => prev.filter(t => t.id !== id))
+
+      try {
+        await apiFetch<{ success: boolean }>(`/api/todos/${id}`, {
+          method: 'DELETE',
+        })
+      } catch (err) {
+        // Restore on failure
+        setTodos(prev => {
+          const restored = [...prev]
+          // Find insertion point to maintain order
+          const insertIndex = prev.findIndex(
+            t => new Date(t.createdAt) > new Date(todo.createdAt)
+          )
+          if (insertIndex === -1) {
+            restored.push(todo)
+          } else {
+            restored.splice(insertIndex, 0, todo)
+          }
+          return restored
+        })
+        setError(
+          err instanceof Error ? err.message : "That didn't work — try again?"
+        )
+      }
+    },
+    [todos]
+  )
+
   useEffect(() => {
     if (enabled) {
       fetchTodos()
     }
   }, [enabled, fetchTodos])
 
-  return { todos, loading, error, addTodo, toggleTodo }
+  return { todos, loading, error, addTodo, toggleTodo, deleteTodo }
 }

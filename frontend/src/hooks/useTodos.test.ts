@@ -125,4 +125,44 @@ describe('useTodos', () => {
     expect(result.current.todos[0].completed).toBe(false)
     expect(result.current.error).toBe('Server error')
   })
+
+  it('should delete a todo optimistically', async () => {
+    const todo = { id: '1', text: 'Delete me', completed: false, createdAt: '2026-04-10T08:00:00Z' }
+    vi.mocked(client.apiFetch)
+      .mockResolvedValueOnce({ todos: [todo] }) // initial fetch
+      .mockResolvedValueOnce({ success: true }) // DELETE response
+
+    const { result } = renderHook(() => useTodos())
+
+    await waitFor(() => {
+      expect(result.current.loading).toBe(false)
+    })
+
+    await act(async () => {
+      await result.current.deleteTodo('1')
+    })
+
+    expect(result.current.todos).toHaveLength(0)
+  })
+
+  it('should restore todo on delete failure', async () => {
+    const todo = { id: '1', text: 'Restore me', completed: false, createdAt: '2026-04-10T08:00:00Z' }
+    vi.mocked(client.apiFetch)
+      .mockResolvedValueOnce({ todos: [todo] }) // initial fetch
+      .mockRejectedValueOnce(new Error('Delete failed')) // DELETE failure
+
+    const { result } = renderHook(() => useTodos())
+
+    await waitFor(() => {
+      expect(result.current.loading).toBe(false)
+    })
+
+    await act(async () => {
+      await result.current.deleteTodo('1')
+    })
+
+    expect(result.current.todos).toHaveLength(1)
+    expect(result.current.todos[0].text).toBe('Restore me')
+    expect(result.current.error).toBe('Delete failed')
+  })
 })

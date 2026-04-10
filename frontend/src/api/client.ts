@@ -34,6 +34,17 @@ async function parseError(response: Response): Promise<Error> {
   }
 }
 
+function buildHeaders(token: string, options?: RequestInit): HeadersInit {
+  const headers: Record<string, string> = {
+    'X-Session-Token': token,
+    ...(options?.headers as Record<string, string>),
+  }
+  if (options?.body) {
+    headers['Content-Type'] = 'application/json'
+  }
+  return headers
+}
+
 export async function apiFetch<T>(
   path: string,
   options?: RequestInit
@@ -46,11 +57,7 @@ export async function apiFetch<T>(
 
   const response = await fetch(`${API_BASE}${path}`, {
     ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      'X-Session-Token': token,
-      ...options?.headers,
-    },
+    headers: buildHeaders(token, options),
   })
 
   // Handle 401 — token may have been cleaned up
@@ -58,11 +65,7 @@ export async function apiFetch<T>(
     token = await createSession()
     const retryResponse = await fetch(`${API_BASE}${path}`, {
       ...options,
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Session-Token': token,
-        ...options?.headers,
-      },
+      headers: buildHeaders(token, options),
     })
 
     if (!retryResponse.ok) {
