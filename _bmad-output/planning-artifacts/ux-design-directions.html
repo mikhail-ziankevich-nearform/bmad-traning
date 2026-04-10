@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuickTodo — Design Directions</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: #f0eeea; color: #2D2B28; }
+
+  .header { background: #2D2B28; color: #FAFAF8; padding: 24px 32px; text-align: center; }
+  .header h1 { font-size: 24px; font-weight: 600; margin-bottom: 8px; }
+  .header p { font-size: 14px; color: #B5B0A9; }
+
+  .directions { display: flex; flex-wrap: wrap; justify-content: center; gap: 32px; padding: 32px; max-width: 1400px; margin: 0 auto; }
+
+  .direction { background: white; border-radius: 12px; overflow: hidden; width: 400px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+  .direction-label { padding: 16px 24px; background: #3D3A36; color: #FAFAF8; }
+  .direction-label h2 { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+  .direction-label p { font-size: 13px; color: #B5B0A9; }
+
+  /* Direction A: Paper Minimal */
+  .mockup-a { background: #FAFAF8; padding: 32px 20px; min-height: 500px; }
+  .mockup-a .app-title { font-size: 20px; font-weight: 600; color: #2D2B28; margin-bottom: 24px; text-align: center; }
+  .mockup-a .input-wrap { margin-bottom: 24px; }
+  .mockup-a .input-field { width: 100%; padding: 14px 16px; font-size: 16px; border: none; border-bottom: 2px solid #E5E2DC; background: transparent; color: #2D2B28; outline: none; }
+  .mockup-a .input-field::placeholder { color: #B5B0A9; }
+  .mockup-a .task { padding: 14px 0; border-bottom: 1px solid #E5E2DC; display: flex; align-items: center; gap: 12px; cursor: pointer; }
+  .mockup-a .task:hover { background: #F5F3EF; margin: 0 -20px; padding: 14px 20px; }
+  .mockup-a .task-check { width: 20px; height: 20px; border: 2px solid #B5B0A9; border-radius: 50%; flex-shrink: 0; }
+  .mockup-a .task-text { font-size: 16px; line-height: 1.5; flex: 1; }
+  .mockup-a .task-time { font-size: 12px; color: #B5B0A9; }
+  .mockup-a .task.done .task-check { background: #7BA68E; border-color: #7BA68E; }
+  .mockup-a .task.done .task-text { text-decoration: line-through; color: #B5B0A9; }
+  .mockup-a .section-label { font-size: 12px; color: #B5B0A9; text-transform: uppercase; letter-spacing: 1px; margin-top: 24px; margin-bottom: 8px; }
+  .mockup-a .empty-hint { text-align: center; padding: 48px 0; color: #B5B0A9; font-size: 14px; }
+
+  /* Direction B: Soft Cards */
+  .mockup-b { background: #FAFAF8; padding: 32px 20px; min-height: 500px; }
+  .mockup-b .app-title { font-size: 20px; font-weight: 600; color: #2D2B28; margin-bottom: 24px; text-align: center; }
+  .mockup-b .input-wrap { background: #F5F3EF; border-radius: 12px; padding: 4px; margin-bottom: 24px; display: flex; gap: 4px; }
+  .mockup-b .input-field { flex: 1; padding: 14px 16px; font-size: 16px; border: none; background: transparent; color: #2D2B28; outline: none; border-radius: 8px; }
+  .mockup-b .input-field::placeholder { color: #B5B0A9; }
+  .mockup-b .add-btn { padding: 12px 20px; background: #5B8A7A; color: #FAFAF8; border: none; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+  .mockup-b .add-btn:hover { background: #4A7466; }
+  .mockup-b .task { background: #F5F3EF; border-radius: 10px; padding: 14px 16px; margin-bottom: 8px; display: flex; align-items: center; gap: 12px; cursor: pointer; transition: transform 0.1s; }
+  .mockup-b .task:hover { transform: scale(1.01); }
+  .mockup-b .task-check { width: 22px; height: 22px; border: 2px solid #B5B0A9; border-radius: 6px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+  .mockup-b .task-text { font-size: 16px; line-height: 1.5; flex: 1; }
+  .mockup-b .task-meta { text-align: right; }
+  .mockup-b .task-time { font-size: 12px; color: #B5B0A9; }
+  .mockup-b .task.done { background: #EDEBE7; }
+  .mockup-b .task.done .task-check { background: #7BA68E; border-color: #7BA68E; color: white; }
+  .mockup-b .task.done .task-text { text-decoration: line-through; color: #8A8580; }
+  .mockup-b .section-divider { height: 1px; background: #E5E2DC; margin: 20px 0; }
+
+  /* Direction C: Ultra Minimal */
+  .mockup-c { background: #FAFAF8; padding: 48px 24px; min-height: 500px; }
+  .mockup-c .input-wrap { margin-bottom: 40px; }
+  .mockup-c .input-field { width: 100%; padding: 16px 0; font-size: 18px; border: none; border-bottom: 1px solid #E5E2DC; background: transparent; color: #2D2B28; outline: none; }
+  .mockup-c .input-field::placeholder { color: #B5B0A9; font-weight: 300; }
+  .mockup-c .task { padding: 16px 0; display: flex; align-items: baseline; gap: 16px; cursor: pointer; }
+  .mockup-c .task-text { font-size: 16px; line-height: 1.6; flex: 1; }
+  .mockup-c .task-time { font-size: 11px; color: #B5B0A9; }
+  .mockup-c .task.done .task-text { text-decoration: line-through; color: #B5B0A9; }
+  .mockup-c .task.done::before { content: "✓"; color: #7BA68E; font-size: 14px; }
+  .mockup-c .task:not(.done)::before { content: "○"; color: #E5E2DC; font-size: 14px; }
+  .mockup-c .completed-section { margin-top: 40px; padding-top: 24px; border-top: 1px solid #E5E2DC; }
+
+  /* Toast preview */
+  .toast-preview { position: relative; margin-top: 16px; }
+  .toast { background: #3D3A36; color: #FAFAF8; padding: 12px 20px; border-radius: 8px; font-size: 14px; display: flex; justify-content: space-between; align-items: center; }
+  .toast-action { color: #7BA68E; font-weight: 500; cursor: pointer; text-decoration: underline; }
+
+  /* Empty state previews */
+  .empty-preview { margin-top: 24px; padding: 24px; background: #F5F3EF; border-radius: 8px; }
+  .empty-preview h3 { font-size: 14px; color: #8A8580; margin-bottom: 8px; }
+
+  .comparison { max-width: 1400px; margin: 0 auto; padding: 32px; }
+  .comparison h2 { text-align: center; margin-bottom: 24px; font-size: 20px; }
+  .comparison table { width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+  .comparison th, .comparison td { padding: 12px 16px; text-align: left; border-bottom: 1px solid #E5E2DC; font-size: 14px; }
+  .comparison th { background: #3D3A36; color: #FAFAF8; font-weight: 500; }
+  .comparison tr:last-child td { border-bottom: none; }
+  .comparison td:first-child { font-weight: 500; color: #5B8A7A; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>QuickTodo — Design Directions</h1>
+  <p>Three visual approaches within the warm neutral, spacious foundation</p>
+</div>
+
+<div class="directions">
+
+  <!-- Direction A: Paper Minimal -->
+  <div class="direction">
+    <div class="direction-label">
+      <h2>Direction A: Paper Minimal</h2>
+      <p>Borderless, line-separated. Feels like writing on paper.</p>
+    </div>
+    <div class="mockup-a">
+      <div class="app-title">QuickTodo</div>
+      <div class="input-wrap">
+        <input class="input-field" type="text" placeholder="What's on your mind today?">
+      </div>
+      <div class="task">
+        <div class="task-check"></div>
+        <span class="task-text">Pick up prescription</span>
+        <span class="task-time">8:12 AM</span>
+      </div>
+      <div class="task">
+        <div class="task-check"></div>
+        <span class="task-text">Email client revision — Henderson project</span>
+        <span class="task-time">8:12 AM</span>
+      </div>
+      <div class="task">
+        <div class="task-check"></div>
+        <span class="task-text">Buy printer ink</span>
+        <span class="task-time">8:13 AM</span>
+      </div>
+      <div class="section-label">Completed</div>
+      <div class="task done">
+        <div class="task-check"></div>
+        <span class="task-text">Call dentist office</span>
+        <span class="task-time">Yesterday</span>
+      </div>
+      <div class="toast-preview">
+        <div class="toast">Task deleted. <span class="toast-action">Undo</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Direction B: Soft Cards -->
+  <div class="direction">
+    <div class="direction-label">
+      <h2>Direction B: Soft Cards</h2>
+      <p>Rounded card containers. Tactile, touchable feel.</p>
+    </div>
+    <div class="mockup-b">
+      <div class="app-title">QuickTodo</div>
+      <div class="input-wrap">
+        <input class="input-field" type="text" placeholder="What's on your mind today?">
+        <button class="add-btn">Add</button>
+      </div>
+      <div class="task">
+        <div class="task-check"></div>
+        <div class="task-text">Pick up prescription</div>
+        <div class="task-meta"><span class="task-time">8:12 AM</span></div>
+      </div>
+      <div class="task">
+        <div class="task-check"></div>
+        <div class="task-text">Email client revision — Henderson project</div>
+        <div class="task-meta"><span class="task-time">8:12 AM</span></div>
+      </div>
+      <div class="task">
+        <div class="task-check"></div>
+        <div class="task-text">Buy printer ink</div>
+        <div class="task-meta"><span class="task-time">8:13 AM</span></div>
+      </div>
+      <div class="section-divider"></div>
+      <div class="task done">
+        <div class="task-check">✓</div>
+        <div class="task-text">Call dentist office</div>
+        <div class="task-meta"><span class="task-time">Yesterday</span></div>
+      </div>
+      <div class="toast-preview">
+        <div class="toast">Task deleted. <span class="toast-action">Undo</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Direction C: Ultra Minimal -->
+  <div class="direction">
+    <div class="direction-label">
+      <h2>Direction C: Ultra Minimal</h2>
+      <p>Maximum whitespace. Typography-driven. Almost no UI chrome.</p>
+    </div>
+    <div class="mockup-c">
+      <div class="input-wrap">
+        <input class="input-field" type="text" placeholder="What's on your mind today?">
+      </div>
+      <div class="task">
+        <span class="task-text">Pick up prescription</span>
+        <span class="task-time">8:12 AM</span>
+      </div>
+      <div class="task">
+        <span class="task-text">Email client revision — Henderson project</span>
+        <span class="task-time">8:12 AM</span>
+      </div>
+      <div class="task">
+        <span class="task-text">Buy printer ink</span>
+        <span class="task-time">8:13 AM</span>
+      </div>
+      <div class="completed-section">
+        <div class="task done">
+          <span class="task-text">Call dentist office</span>
+          <span class="task-time">Yesterday</span>
+        </div>
+      </div>
+      <div class="toast-preview">
+        <div class="toast">Task deleted. <span class="toast-action">Undo</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="comparison">
+  <h2>Comparison</h2>
+  <table>
+    <tr><th>Aspect</th><th>A: Paper Minimal</th><th>B: Soft Cards</th><th>C: Ultra Minimal</th></tr>
+    <tr><td>Input style</td><td>Underline only</td><td>Rounded container + Add button</td><td>Underline, larger text</td></tr>
+    <tr><td>Task rows</td><td>Line-separated, circle checkboxes</td><td>Individual rounded cards, square checkboxes</td><td>No separators, text symbols only</td></tr>
+    <tr><td>Visual weight</td><td>Light</td><td>Medium — cards add structure</td><td>Lightest — almost invisible UI</td></tr>
+    <tr><td>Touch-friendliness</td><td>Good — full-width rows</td><td>Best — cards feel tappable</td><td>Good — but less visual affordance</td></tr>
+    <tr><td>Completion indicator</td><td>Filled circle</td><td>Checked square in card</td><td>Text checkmark symbol</td></tr>
+    <tr><td>Completed section</td><td>"Completed" label</td><td>Horizontal line divider</td><td>Top border with spacing</td></tr>
+    <tr><td>App title</td><td>Centered title</td><td>Centered title</td><td>No title — just content</td></tr>
+    <tr><td>Best for</td><td>Paper notepad mental model</td><td>Touch-first mobile experience</td><td>Maximum "interface disappears"</td></tr>
+  </table>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,24 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Session {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+  lastSeen  DateTime @default(now())
+  todos     Todo[]
+}
+
+model Todo {
+  id          String   @id @default(uuid())
+  text        String   @db.VarChar(500)
+  completed   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  sessionId   String
+  session     Session  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+}
