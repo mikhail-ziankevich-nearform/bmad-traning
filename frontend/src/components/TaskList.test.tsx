@@ -35,15 +35,21 @@ describe('TaskList', () => {
 
   it('should render active todos before completed', () => {
     const { container } = render(<TaskList todos={todos} />)
-    const items = container.querySelectorAll('[role="listitem"]')
+    const items = container.querySelectorAll('[role="checkbox"]')
     // First two should be active, last should be completed
-    expect(items[0].textContent).toContain('Active task 1')
-    expect(items[1].textContent).toContain('Active task 2')
-    expect(items[2].textContent).toContain('Done task')
+    expect(items[0]).toHaveAttribute('aria-checked', 'false')
+    expect(items[1]).toHaveAttribute('aria-checked', 'false')
+    expect(items[2]).toHaveAttribute('aria-checked', 'true')
   })
 
-  it('should use role="list"', () => {
+  it('should have aria-live region for dynamic updates', () => {
+    const { container } = render(<TaskList todos={todos} />)
+    expect(container.querySelector('[aria-live="polite"]')).toBeInTheDocument()
+  })
+
+  it('should have labeled sections for active and completed', () => {
     render(<TaskList todos={todos} />)
-    expect(screen.getByRole('list')).toBeInTheDocument()
+    expect(screen.getByLabelText('Active tasks')).toBeInTheDocument()
+    expect(screen.getByLabelText('Completed tasks')).toBeInTheDocument()
   })
 })

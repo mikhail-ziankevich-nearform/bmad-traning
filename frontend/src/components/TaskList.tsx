@@ -17,19 +17,25 @@ export function TaskList({ todos, onToggle, onDelete }: TaskListProps) {
   }
 
   return (
-    <div role="list">
-      {activeTodos.map(todo => (
-        <TaskRow key={todo.id} todo={todo} onToggle={onToggle} onDelete={onDelete} />
-      ))}
-      {completedTodos.length > 0 && (
-        <>
-          <div className="text-tiny uppercase text-text-muted tracking-wider mt-lg mb-sm px-md">
-            Completed
-          </div>
-          {completedTodos.map(todo => (
+    <div aria-live="polite">
+      <section aria-label="Active tasks">
+        <div role="group" aria-label={`${activeTodos.length} active tasks`}>
+          {activeTodos.map(todo => (
             <TaskRow key={todo.id} todo={todo} onToggle={onToggle} onDelete={onDelete} />
           ))}
-        </>
+        </div>
+      </section>
+      {completedTodos.length > 0 && (
+        <section aria-label="Completed tasks">
+          <h2 className="text-tiny uppercase text-text-muted tracking-wider mt-lg mb-sm px-md">
+            Completed
+          </h2>
+          <div role="group" aria-label={`${completedTodos.length} completed tasks`}>
+            {completedTodos.map(todo => (
+              <TaskRow key={todo.id} todo={todo} onToggle={onToggle} onDelete={onDelete} />
+            ))}
+          </div>
+        </section>
       )}
     </div>
   )

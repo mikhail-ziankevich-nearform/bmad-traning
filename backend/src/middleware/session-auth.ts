@@ -10,6 +10,7 @@ declare module 'fastify' {
 const EXCLUDED_ROUTES = new Set([
   'POST /api/session',
   'GET /api/health',
+  'POST /api/cleanup',
   'GET /',
 ])
 

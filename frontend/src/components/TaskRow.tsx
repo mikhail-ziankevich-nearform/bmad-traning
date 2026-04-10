@@ -48,11 +48,25 @@ export function TaskRow({ todo, onToggle, onDelete }: TaskRowProps) {
     onDelete?.(todo.id)
   }
 
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault()
+      onToggle?.(todo.id)
+    } else if (e.key === 'Delete' || e.key === 'Backspace') {
+      e.preventDefault()
+      onDelete?.(todo.id)
+    }
+  }
+
   return (
     <div
-      role="listitem"
+      role="checkbox"
+      aria-checked={todo.completed}
+      aria-label={`${todo.text} — ${todo.completed ? 'complete' : 'incomplete'}`}
+      tabIndex={0}
       onClick={handleClick}
-      className={`group flex items-center gap-[12px] min-h-[56px] px-md py-[12px] border-b border-border hover:bg-surface ${
+      onKeyDown={handleKeyDown}
+      className={`group flex items-center gap-[12px] min-h-[56px] px-md py-[12px] border-b border-border hover:bg-surface focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[-2px] ${
         onToggle ? 'cursor-pointer' : ''
       }`}
     >
@@ -78,7 +92,7 @@ export function TaskRow({ todo, onToggle, onDelete }: TaskRowProps) {
       {onDelete && (
         <button
           onClick={handleDelete}
-          className="opacity-0 group-hover:opacity-100 text-text-muted hover:text-error flex-shrink-0 p-1 transition-opacity"
+          className="opacity-100 md:opacity-0 md:group-hover:opacity-100 text-text-muted hover:text-error flex-shrink-0 p-[10px] min-w-[44px] min-h-[44px] flex items-center justify-center transition-opacity"
           aria-label={`Delete ${todo.text}`}
         >
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

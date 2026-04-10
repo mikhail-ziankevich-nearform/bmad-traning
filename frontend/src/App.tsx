@@ -43,11 +43,11 @@ function App() {
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="mx-auto max-w-[560px] px-md pt-2xl">
+      <div className="mx-auto max-w-[560px] md:max-w-[600px] lg:max-w-[560px] px-md md:px-lg lg:px-md pt-lg lg:pt-2xl">
         <h1 className="text-center text-title font-semibold text-text-primary mb-lg">
           QuickTodo
         </h1>
-        <div className="mb-lg">
+        <div className="sticky top-0 z-10 bg-background pb-sm md:static mb-lg">
           <TaskInput onSubmit={addTodo} />
           {error && (
             <ErrorMessage message={error} onDismiss={clearError} />

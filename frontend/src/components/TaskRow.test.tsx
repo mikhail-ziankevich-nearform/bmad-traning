@@ -26,7 +26,7 @@ describe('TaskRow', () => {
   it('should render a timestamp', () => {
     render(<TaskRow todo={activeTodo} />)
     // Today's task should show a time
-    const row = screen.getByRole('listitem')
+    const row = screen.getByRole('checkbox')
     expect(row.querySelectorAll('span').length).toBeGreaterThanOrEqual(2)
   })
 
@@ -53,13 +53,13 @@ describe('TaskRow', () => {
     const onToggle = vi.fn()
     render(<TaskRow todo={activeTodo} onToggle={onToggle} />)
 
-    fireEvent.click(screen.getByRole('listitem'))
+    fireEvent.click(screen.getByRole('checkbox'))
     expect(onToggle).toHaveBeenCalledWith('1')
   })
 
   it('should have cursor-pointer when onToggle is provided', () => {
     render(<TaskRow todo={activeTodo} onToggle={vi.fn()} />)
-    const row = screen.getByRole('listitem')
+    const row = screen.getByRole('checkbox')
     expect(row.classList.contains('cursor-pointer')).toBe(true)
   })
 

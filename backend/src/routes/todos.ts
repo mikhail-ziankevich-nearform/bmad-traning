@@ -22,6 +22,17 @@ const MAX_TEXT_LENGTH = 500
 export async function todoRoutes(fastify: FastifyInstance) {
   fastify.post(
     '/api/todos',
+    {
+      schema: {
+        body: {
+          type: 'object',
+          required: ['text'],
+          properties: {
+            text: { type: 'string' },
+          },
+        },
+      },
+    },
     async (
       request: FastifyRequest<{ Body: { text: string } }>,
       reply
@@ -73,6 +84,17 @@ export async function todoRoutes(fastify: FastifyInstance) {
 
   fastify.patch<{ Params: { id: string }; Body: { completed: boolean } }>(
     '/api/todos/:id',
+    {
+      schema: {
+        body: {
+          type: 'object',
+          required: ['completed'],
+          properties: {
+            completed: { type: 'boolean' },
+          },
+        },
+      },
+    },
     async (request, reply) => {
       const { id } = request.params
       const { completed } = request.body
