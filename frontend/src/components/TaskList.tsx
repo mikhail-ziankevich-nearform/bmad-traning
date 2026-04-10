@@ -1,0 +1,39 @@
+import type { Todo } from '@/types'
+import { TaskRow } from './TaskRow'
+
+interface TaskListProps {
+  todos: Todo[]
+}
+
+export function TaskList({ todos }: TaskListProps) {
+  const activeTodos = todos.filter(t => !t.completed)
+  const completedTodos = todos.filter(t => t.completed)
+
+  if (todos.length === 0) {
+    return (
+      <div className="text-center pt-2xl">
+        <p className="text-text-secondary text-small">
+          What's on your mind today?
+        </p>
+      </div>
+    )
+  }
+
+  return (
+    <div role="list">
+      {activeTodos.map(todo => (
+        <TaskRow key={todo.id} todo={todo} />
+      ))}
+      {completedTodos.length > 0 && (
+        <>
+          <div className="text-tiny uppercase text-text-muted tracking-wider mt-lg mb-sm px-md">
+            Completed
+          </div>
+          {completedTodos.map(todo => (
+            <TaskRow key={todo.id} todo={todo} />
+          ))}
+        </>
+      )}
+    </div>
+  )
+}
